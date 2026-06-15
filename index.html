@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monday.com Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: #f6f7fb;
+            line-height: 1.6;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #0073ea 0%, #0060b9 100%);
+            color: white;
+            padding: 40px 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dashboard-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .dashboard-main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid;
+            transition: transform 0.2s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .metric-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .metric-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #676879;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .metric-value {
+            font-size: 42px;
+            font-weight: 700;
+            color: #323338;
+            margin-bottom: 8px;
+        }
+
+        .metric-subtitle {
+            font-size: 14px;
+            color: #676879;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #323338;
+            margin-bottom: 20px;
+        }
+
+        .tasks-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+
+        .task-item {
+            border: 1px solid #e6e9ef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+
+        .task-item:hover {
+            border-color: #0073ea;
+            box-shadow: 0 2px 8px rgba(0, 115, 234, 0.1);
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .task-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #323338;
+            margin-bottom: 8px;
+        }
+
+        .task-meta {
+            font-size: 14px;
+            color: #676879;
+            margin-bottom: 12px;
+        }
+
+        .task-badges {
+            display: flex;
+            gap: 8px;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .badge-completed { background: #00c875; }
+        .badge-progress { background: #fdab3d; }
+        .badge-blocked { background: #e2445c; }
+        .badge-critical { background: #e2445c; }
+        .badge-high { background: #fdab3d; }
+        .badge-medium { background: #00c875; }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #f0f3f5;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #00c875;
+            transition: width 0.3s;
+        }
+
+        .progress-fill.progress { background: #fdab3d; }
+        .progress-fill.blocked { background: #e2445c; }
+
+        .deadlines-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .deadline-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid;
+        }
+
+        .deadline-urgent { 
+            background: #fff5f5; 
+            border-left-color: #e2445c; 
+        }
+
+        .deadline-soon { 
+            background: #fff9f0; 
+            border-left-color: #fdab3d; 
+        }
+
+        .deadline-normal { 
+            background: #f8f9fb; 
+            border-left-color: #00c875; 
+        }
+
+        .deadline-task {
+            font-size: 16px;
+            font-weight: 600;
+            color: #323338;
+            margin-bottom: 4px;
+        }
+
+        .deadline-date {
+            font-size: 13px;
+            color: #676879;
+        }
+
+        .days-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            background: #e6e9ef;
+            color: #323338;
+        }
+
+        .days-badge.today {
+            background: #e2445c;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: #676879;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-title {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <h1 class="dashboard-title">📊 IBM Project Board Dashboard</h1>
+            <p class="dashboard-subtitle">Last updated: June 15, 2026</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-main">
+        <!-- Metrics -->
+        <section class="metrics-grid">
+            <div class="metric-card" style="border-top-color: #0073ea;">
+                <div class="metric-icon">📋</div>
+                <div class="metric-title">Total Tasks</div>
+                <div class="metric-value">45</div>
+                <div class="metric-subtitle">All tasks in board</div>
+            </div>
+
+            <div class="metric-card" style="border-top-color: #00c875;">
+                <div class="metric-icon">✅</div>
+                <div class="metric-title">Completed</div>
+                <div class="metric-value">28</div>
+                <div class="metric-subtitle">62.2% completion rate</div>
+            </div>
+
+            <div class="metric-card" style="border-top-color: #fdab3d;">
+                <div class="metric-icon">🔄</div>
+                <div class="metric-title">In Progress</div>
+                <div class="metric-value">12</div>
+                <div class="metric-subtitle">Currently active</div>
+            </div>
+
+            <div class="metric-card" style="border-top-color: #e2445c;">
+                <div class="metric-icon">⚠️</div>
+                <div class="metric-title">Blocked</div>
+                <div class="metric-value">5</div>
+                <div class="metric-subtitle">Needs attention</div>
+            </div>
+
+            <div class="metric-card" style="border-top-color: #579bfc;">
+                <div class="metric-icon">👥</div>
+                <div class="metric-title">Team Members</div>
+                <div class="metric-value">8</div>
+                <div class="metric-subtitle">Active contributors</div>
+            </div>
+
+            <div class="metric-card" style="border-top-color: #a25ddc;">
+                <div class="metric-icon">📅</div>
+                <div class="metric-title">Upcoming Deadlines</div>
+                <div class="metric-value">7</div>
+                <div class="metric-subtitle">Next 2 weeks</div>
+            </div>
+        </section>
+
+        <!-- Recent Tasks -->
+        <section class="tasks-section">
+            <h2 class="section-title">Recent Tasks</h2>
+
+            <div class="task-item">
+                <div class="task-header">
+                    <div>
+                        <div class="task-title">API Integration - Phase 1</div>
+                        <div class="task-meta">👤 John Doe • 📅 Due: 2026-06-10</div>
+                    </div>
+                    <div class="task-badges">
+                        <span class="badge badge-completed">Completed</span>
+                        <span class="badge badge-high">High</span>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <div class="task-item">
+                <div class="task-header">
+                    <div>
+                        <div class="task-title">Database Schema Design</div>
+                        <div class="task-meta">👤 Jane Smith • 📅 Due: 2026-06-18</div>
+                    </div>
+                    <div class="task-badges">
+                        <span class="badge badge-progress">In Progress</span>
+                        <span class="badge badge-critical">Critical</span>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill progress" style="width: 75%;"></div>
+                </div>
+            </div>
+
+            <div class="task-item">
+                <div class="task-header">
+                    <div>
+                        <div class="task-title">UI/UX Mockups Review</div>
+                        <div class="task-meta">👤 Mike Johnson • 📅 Due: 2026-06-20</div>
+                    </div>
+                    <div class="task-badges">
+                        <span class="badge badge-progress">In Progress</span>
+                        <span class="badge badge-high">High</span>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill progress" style="width: 60%;"></div>
+                </div>
+            </div>
+
+            <div class="task-item">
+                <div class="task-header">
+                    <div>
+                        <div class="task-title">Security Audit</div>
+                        <div class="task-meta">👤 Sarah Williams • 📅 Due: 2026-06-15</div>
+                    </div>
+                    <div class="task-badges">
+                        <span class="badge badge-blocked">Blocked</span>
+                        <span class="badge badge-critical">Critical</span>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill blocked" style="width: 30%;"></div>
+                </div>
+            </div>
+
+            <div class="task-item">
+                <div class="task-header">
+                    <div>
+                        <div class="task-title">Documentation Update</div>
+                        <div class="task-meta">👤 Tom Brown • 📅 Due: 2026-06-25</div>
+                    </div>
+                    <div class="task-badges">
+                        <span class="badge badge-progress">In Progress</span>
+                        <span class="badge badge-medium">Medium</span>
+                    </div>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill progress" style="width: 45%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upcoming Deadlines -->
+        <section class="deadlines-section">
+            <h2 class="section-title">Upcoming Deadlines</h2>
+
+            <div class="deadline-item deadline-urgent">
+                <div>
+                    <div class="deadline-task">Security Audit</div>
+                    <div class="deadline-date">📅 2026-06-15 • 🔴 Critical</div>
+                </div>
+                <span class="days-badge today">Due Today!</span>
+            </div>
+
+            <div class="deadline-item deadline-soon">
+                <div>
+                    <div class="deadline-task">Database Schema Design</div>
+                    <div class="deadline-date">📅 2026-06-18 • 🔴 Critical</div>
+                </div>
+                <span class="days-badge">3 days</span>
+            </div>
+
+            <div class="deadline-item deadline-soon">
+                <div>
+                    <div class="deadline-task">UI/UX Mockups Review</div>
+                    <div class="deadline-date">📅 2026-06-20 • 🟠 High</div>
+                </div>
+                <span class="days-badge">5 days</span>
+            </div>
+
+            <div class="deadline-item deadline-normal">
+                <div>
+                    <div class="deadline-task">API Testing</div>
+                    <div class="deadline-date">📅 2026-06-22 • 🟠 High</div>
+                </div>
+                <span class="days-badge">7 days</span>
+            </div>
+
+            <div class="deadline-item deadline-normal">
+                <div>
+                    <div class="deadline-task">Documentation Update</div>
+                    <div class="deadline-date">📅 2026-06-25 • 🟢 Medium</div>
+                </div>
+                <span class="days-badge">10 days</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>💡 This is your Monday.com Dashboard. Edit this HTML file to customize with your actual board data.</p>
+    </footer>
+</body>
+</html>
